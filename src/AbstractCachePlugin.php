@@ -292,19 +292,21 @@ abstract class AbstractCachePlugin implements Plugin
      */
     private function getMaxAge(ResponseInterface $response): ?int
     {
-        if (!in_array('max-age', $this->config['respect_response_cache_directives'], true)) {
-            return $this->config['default_ttl'];
+        // s-maxage takes precedence over max-age in a shared cache
+        foreach (array_intersect(['s-maxage', 'max-age'], $this->config['respect_response_cache_directives']) as $directive) {
+            $maxAge = self::getCacheControlDirective($response, $directive);
+            if (!is_bool($maxAge)) {
+                $ageHeaders = $response->getHeader('Age');
+                foreach ($ageHeaders as $age) {
+                    return ((int) $maxAge) - ((int) $age);
+                }
+
+                return (int) $maxAge;
+            }
         }
 
-        // check for max age in the Cache-Control header
-        $maxAge = self::getCacheControlDirective($response, 'max-age');
-        if (!is_bool($maxAge)) {
-            $ageHeaders = $response->getHeader('Age');
-            foreach ($ageHeaders as $age) {
-                return ((int) $maxAge) - ((int) $age);
-            }
-
-            return (int) $maxAge;
+        if (!in_array('max-age', $this->config['respect_response_cache_directives'], true)) {
+            return $this->config['default_ttl'];
         }
 
         // check for ttl in the Expires header
@@ -328,7 +330,7 @@ abstract class AbstractCachePlugin implements Plugin
             'respect_cache_headers' => null,
             'hash_algo' => 'sha1',
             'methods' => ['GET', 'HEAD'],
-            'respect_response_cache_directives' => ['no-cache', 'private', 'max-age', 'no-store'],
+            'respect_response_cache_directives' => ['no-cache', 'private', 's-maxage', 'max-age', 'no-store'],
             'cache_key_generator' => null,
             'cache_listeners' => [],
             'blacklisted_paths' => [],

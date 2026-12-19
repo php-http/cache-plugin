@@ -306,6 +306,71 @@ class CachePluginTest extends TestCase
         self::assertSame($response, $result);
     }
 
+    /**
+     * @dataProvider sharedMaxAgeProvider
+     */
+    public function testSharedMaxAge(string $mode, array $config, array $headers, int $expectedTtl): void
+    {
+        $stream = $this->createMock(StreamInterface::class);
+        $stream->method('__toString')->willReturn('body');
+
+        $streamFactory = $this->createMock(StreamFactoryInterface::class);
+        $streamFactory->method('createStream')->willReturn($stream);
+
+        $uri = $this->createMock(UriInterface::class);
+        $uri->method('__toString')->willReturn('https://example.com/');
+
+        $request = $this->createMock(RequestInterface::class);
+        $request->method('getMethod')->willReturn('GET');
+        $request->method('getUri')->willReturn($uri);
+        $request->method('getBody')->willReturn($stream);
+
+        $response = $this->createMock(ResponseInterface::class);
+        $response->method('getStatusCode')->willReturn(200);
+        $response->method('getBody')->willReturn($stream);
+        $response->method('getHeader')->willReturnCallback(function ($header) use ($headers) {
+            return $headers[$header] ?? [];
+        });
+        $response->method('withBody')->willReturnSelf();
+
+        $item = $this->createMock(CacheItemInterface::class);
+        $item->method('isHit')->willReturn(false);
+        $item->method('set')->willReturnSelf();
+        $item->expects($this->once())->method('expiresAfter')->with(1000 + $expectedTtl)->willReturnSelf();
+
+        $pool = $this->createMock(CacheItemPoolInterface::class);
+        $pool->method('getItem')->willReturn($item);
+        $pool->expects($this->once())->method('save')->with($item);
+
+        $plugin = CachePlugin::$mode($pool, $streamFactory, $config + [
+            'default_ttl' => 5,
+            'cache_lifetime' => 1000,
+        ]);
+
+        $plugin->handleRequest($request, $this->createFulfilledNext($response), function () {
+        })->wait();
+    }
+
+    public function sharedMaxAgeProvider(): array
+    {
+        $both = ['Cache-Control' => ['max-age=10, s-maxage=100']];
+        $withoutSharedMaxAge = ['respect_response_cache_directives' => ['no-cache', 'private', 'max-age', 'no-store']];
+        $withoutMaxAge = ['respect_response_cache_directives' => ['s-maxage']];
+
+        return [
+            'server, only s-maxage' => ['serverCache', [], ['Cache-Control' => ['s-maxage=100']], 100],
+            'server, s-maxage wins over max-age' => ['serverCache', [], $both, 100],
+            'server, s-maxage in separate header line' => ['serverCache', [], ['Cache-Control' => ['max-age=10', 's-maxage=100']], 100],
+            'server, s-maxage of zero' => ['serverCache', [], ['Cache-Control' => ['max-age=10, s-maxage=0']], 0],
+            'server, s-maxage reduced by age' => ['serverCache', [], $both + ['Age' => ['15']], 85],
+            'server, only max-age' => ['serverCache', [], ['Cache-Control' => ['max-age=10']], 10],
+            'server, s-maxage not respected' => ['serverCache', $withoutSharedMaxAge, $both, 10],
+            'server, max-age not respected' => ['serverCache', $withoutMaxAge, ['Cache-Control' => ['max-age=10']], 5],
+            'client, only s-maxage' => ['clientCache', [], ['Cache-Control' => ['s-maxage=100']], 5],
+            'client, s-maxage and max-age' => ['clientCache', [], $both, 10],
+        ];
+    }
+
     public function testSaveEtag(): void
     {
         $httpBody = 'body';
