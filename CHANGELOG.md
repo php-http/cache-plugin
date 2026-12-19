@@ -2,6 +2,12 @@
 
 # Version 2
 
+## 2.2.0 - TBD
+
+### Changed
+
+- Respect the `s-maxage` cache directive in server mode, where it takes precedence over `max-age`. This changes the cache lifetime of responses that send `s-maxage`. To keep ignoring it, configure `respect_response_cache_directives` without `s-maxage`.
+
 ## 2.1.0 - 2026-05-12
 
 ### Added
