@@ -37,6 +37,10 @@ final class CachePlugin extends AbstractCachePlugin
      */
     public static function serverCache(CacheItemPoolInterface $pool, StreamFactoryInterface $streamFactory, array $config = [])
     {
+        if (!\array_key_exists('respect_response_cache_directives', $config) && !\array_key_exists('respect_cache_headers', $config)) {
+            $config['respect_response_cache_directives'] = ['no-cache', 'private', 's-maxage', 'max-age', 'no-store'];
+        }
+
         return new self($pool, $streamFactory, $config);
     }
 }
