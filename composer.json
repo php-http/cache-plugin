@@ -11,7 +11,7 @@
         }
     ],
     "require": {
-        "php": "^7.1 || ^8.0",
+        "php": "^7.4 || ^8.0",
         "psr/cache": "^1.0 || ^2.0 || ^3.0",
         "php-http/client-common": "^1.9 || ^2.0",
         "psr/http-factory-implementation": "^1.0",
@@ -19,7 +19,7 @@
     },
     "require-dev": {
         "nyholm/psr7": "^1.6.1",
-        "phpunit/phpunit": "^7.5 || ^8.5 || ^9.6"
+        "phpunit/phpunit": "^9.6"
     },
     "autoload": {
         "psr-4": {

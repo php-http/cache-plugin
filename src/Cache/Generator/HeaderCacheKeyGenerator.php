@@ -7,6 +7,10 @@ use Psr\Http\Message\RequestInterface;
 /**
  * Generate a cache key by using HTTP headers.
  *
+ * Include all headers that contain credentials, such as Authorization and
+ * Cookie. And make sure to place plugins that add authentication headers
+ * before the cache plugin in the plugin chain.
+ *
  * @author Tobias Nyholm <tobias.nyholm@gmail.com>
  */
 class HeaderCacheKeyGenerator implements CacheKeyGenerator

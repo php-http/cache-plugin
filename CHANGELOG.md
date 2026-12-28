@@ -2,6 +2,15 @@
 
 # Version 2
 
+## Unreleased
+
+- Fixed: Keep authenticated responses apart by taking `Authorization` and `Cookie` headers into the
+  cache key. The `SimpleGenerator` does this automatically. When using `HeaderCacheKeyGenerator`,
+  make sure to pass the right set of headers for your use case.
+  Also, make sure to put authentication plugins *before* the CachePlugin, so that the cache key
+  sees the authentication headers.
+- Dropped support for PHP 7.1, 7.2 and 7.3.
+
 ## 2.1.0 - 2026-05-12
 
 ### Added
