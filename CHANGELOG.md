@@ -2,7 +2,7 @@
 
 # Version 2
 
-## Unreleased
+## 2.2.0 - 2026-12-28
 
 - Fixed: Keep authenticated responses apart by taking `Authorization` and `Cookie` headers into the
   cache key. The `SimpleGenerator` does this automatically. When using `HeaderCacheKeyGenerator`,
