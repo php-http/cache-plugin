@@ -9,6 +9,26 @@
 
 # Version 2
 
+## 2.2.0 - 2026-12-28
+
+- Fixed: Keep authenticated responses apart by taking `Authorization` and `Cookie` headers into the
+  cache key. The `SimpleGenerator` does this automatically. When using `HeaderCacheKeyGenerator`,
+  make sure to pass the right set of headers for your use case.
+  Also, make sure to put authentication plugins *before* the CachePlugin, so that the cache key
+  sees the authentication headers.
+- Dropped support for PHP 7.1, 7.2 and 7.3.
+
+## 2.1.0 - 2026-05-12
+
+### Added
+
+- Added `EtagCachePlugin` to cache only ETag-backed responses and always revalidate them before serving cached bodies.
+
+## 2.0.2 - 2025-12-01
+
+- Support Symfony 8.
+- Test with PHP 8.5.
+
 ## 2.0.1 - 2024-10-02
 
 - Test with PHP 8.3 and 8.4.

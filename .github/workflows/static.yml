@@ -13,9 +13,17 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          tools: composer:v2, phpstan
+          coverage: none
+
+      - name: Install dependencies
+        run: composer update --no-dev --prefer-dist --no-interaction --no-progress
 
       - name: PHPStan
-        uses: docker://oskarstark/phpstan-ga
-        with:
-          args: analyze --no-progress
+        run: phpstan analyze --no-progress
