@@ -30,6 +30,7 @@ class SimpleGeneratorTest extends TestCase
         $request->expects($this->once())->method('getMethod')->willReturn('GET');
         $request->expects($this->once())->method('getUri')->willReturn($uri);
         $request->expects($this->once())->method('getBody')->willReturn($body);
+        $request->method('getHeaderLine')->willReturn('');
 
         $generator = new SimpleGenerator();
 
@@ -48,6 +49,7 @@ class SimpleGeneratorTest extends TestCase
         $request->expects($this->once())->method('getMethod')->willReturn('GET');
         $request->expects($this->once())->method('getUri')->willReturn($uri);
         $request->expects($this->once())->method('getBody')->willReturn($body);
+        $request->method('getHeaderLine')->willReturn('');
 
         $generator = new SimpleGenerator();
 
