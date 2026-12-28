@@ -4,6 +4,7 @@ namespace Http\Client\Common\Plugin\Tests\Cache\Generator;
 
 use Http\Client\Common\Plugin\Cache\Generator\CacheKeyGenerator;
 use Http\Client\Common\Plugin\Cache\Generator\SimpleGenerator;
+use Nyholm\Psr7\Request;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\StreamInterface;
@@ -51,5 +52,51 @@ class SimpleGeneratorTest extends TestCase
         $generator = new SimpleGenerator();
 
         $this->assertSame('GET http://example.com/foo', $generator->generate($request));
+    }
+
+    public function testGenerateCacheWithCredentials(): void
+    {
+        $request = new Request('GET', 'http://example.com/foo', [
+            'authorization' => 'Bearer token',
+            'Cookie' => 'session=1',
+            'Accept' => 'text/html',
+        ], 'bar');
+
+        $this->assertSame(
+            "Authorization: Bearer token\nCookie: session=1\nGET http://example.com/foo bar",
+            (new SimpleGenerator())->generate($request)
+        );
+    }
+
+    /**
+     * @dataProvider provideDifferentCredentials
+     */
+    public function testDifferentCredentialsHaveDifferentKeys(RequestInterface $first, RequestInterface $second): void
+    {
+        $generator = new SimpleGenerator();
+
+        $this->assertNotSame($generator->generate($first), $generator->generate($second));
+    }
+
+    public function provideDifferentCredentials(): iterable
+    {
+        $uri = 'http://example.com/foo';
+
+        yield 'authorization' => [
+            new Request('GET', $uri, ['Authorization' => 'Bearer alice']),
+            new Request('GET', $uri, ['Authorization' => 'Bearer bob']),
+        ];
+        yield 'cookie' => [
+            new Request('GET', $uri, ['Cookie' => 'session=alice']),
+            new Request('GET', $uri, ['Cookie' => 'session=bob']),
+        ];
+        yield 'with and without authorization' => [
+            new Request('GET', $uri, ['Authorization' => 'Bearer alice']),
+            new Request('GET', $uri),
+        ];
+        yield 'body that looks like the credentials' => [
+            new Request('GET', $uri, ['Authorization' => 'Bearer alice']),
+            new Request('GET', $uri, [], 'Authorization: Bearer alice'),
+        ];
     }
 }
