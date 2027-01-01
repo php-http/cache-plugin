@@ -2,6 +2,12 @@
 
 # Version 2
 
+## 2.3.0 - TBD
+
+### Changed
+
+- `CachePlugin::serverCache()` respects the `s-maxage` cache directive, which takes precedence over `max-age`. This changes the cache lifetime of responses that send `s-maxage` when no `respect_response_cache_directives` are configured. The default directives of the constructor are unchanged; `s-maxage` can be added to `respect_response_cache_directives` to use it there as well.
+
 ## 2.2.0 - 2026-12-28
 
 - Fixed: Keep authenticated responses apart by taking `Authorization` and `Cookie` headers into the
