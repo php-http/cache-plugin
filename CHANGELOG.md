@@ -9,6 +9,13 @@
 
 # Version 2
 
+## 2.3.0 - 2027-01-01
+
+### Changed
+
+- You can now configure the CachePlugin to respect the `s-maxage` cache directive. If both s-maxage and max-age are
+  allowed and present, s-maxage takes precedence. `CachePlugin::serverCache()` configures `s-maxage` to be respected.
+
 ## 2.2.0 - 2026-12-28
 
 - Fixed: Keep authenticated responses apart by taking `Authorization` and `Cookie` headers into the
